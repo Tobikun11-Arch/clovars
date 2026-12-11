@@ -1,6 +1,6 @@
 {
   "name": "desktop",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Time tracking for small teams",
   "main": "./out/main/index.js",
   "author": "Dynamic Vars",
