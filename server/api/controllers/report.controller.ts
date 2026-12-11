@@ -1,9 +1,18 @@
 import {Request, Response, NextFunction} from 'express';
+import {billingInfo} from '../services/billing.service';
 import {reportService} from '../services/report.service';
 import {reportQueryDto} from '../dtos/report.dto';
 import {getActor} from '../utils/actor';
 import {ApiError} from '../utils/error';
 import {ErrorCodes} from '../constants/errorCodes';
+
+// Seeing everyone's time is a Team feature: without it, owners and admins are scoped
+// to their own entries, exactly like members.
+function reportRole(req: Request): 'owner' | 'admin' | 'member' {
+  const role = req.membership?.role ?? 'member';
+  if (!req.workspace || billingInfo(req.workspace).teamActive) return role;
+  return 'member';
+}
 
 export const reportController = {
   async summary(req: Request, res: Response, next: NextFunction) {
@@ -28,10 +37,7 @@ export const reportController = {
         );
       }
 
-      const role = (req.membership?.role ?? 'member') as
-        | 'owner'
-        | 'admin'
-        | 'member';
+      const role = reportRole(req);
 
       const result = await reportService.aggregate(
         req.params.workspaceId,
@@ -68,10 +74,7 @@ export const reportController = {
         );
       }
 
-      const role = (req.membership?.role ?? 'member') as
-        | 'owner'
-        | 'admin'
-        | 'member';
+      const role = reportRole(req);
 
       const result = await reportService.aggregate(
         req.params.workspaceId,
@@ -123,10 +126,7 @@ export const reportController = {
         );
       }
 
-      const role = (req.membership?.role ?? 'member') as
-        | 'owner'
-        | 'admin'
-        | 'member';
+      const role = reportRole(req);
 
       const csv = await reportService.detailedCsv(
         req.params.workspaceId,

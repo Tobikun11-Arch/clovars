@@ -1,4 +1,5 @@
 import {workspaceRepository} from '../repositories/workspace.repository';
+import {billingInfo} from './billing.service';
 import {membershipRepository} from '../repositories/membership.repository';
 import {userRepository} from '../repositories/user.repository';
 import {inviteRepository} from '../repositories/invite.repository';
@@ -73,7 +74,8 @@ export const workspaceService = {
       name: workspace.name,
       ownerId: workspace.ownerId,
       role: 'owner' as WorkspaceRole,
-      createdAt: workspace.createdAt
+      createdAt: workspace.createdAt,
+      billing: billingInfo(workspace)
     };
   },
 
@@ -93,7 +95,8 @@ export const workspaceService = {
           name: workspace.name,
           ownerId: workspace.ownerId,
           role: membership.role,
-          createdAt: workspace.createdAt
+          createdAt: workspace.createdAt,
+          billing: billingInfo(workspace)
         };
       })
     );
@@ -135,7 +138,8 @@ export const workspaceService = {
       name: trimmedName,
       ownerId: workspace.ownerId,
       role: 'owner' as WorkspaceRole,
-      createdAt: workspace.createdAt
+      createdAt: workspace.createdAt,
+      billing: billingInfo(workspace)
     };
   },
 

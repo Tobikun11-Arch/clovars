@@ -6,6 +6,7 @@ import {emailService} from './email.service';
 import {inviteEmailTemplate} from '../templates/inviteEmail';
 import {ApiError} from '../utils/error';
 import {ErrorCodes} from '../constants/errorCodes';
+import {billingService} from './billing.service';
 
 const INVITE_TTL_HOURS = 168; // 7 days
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -226,6 +227,13 @@ export const inviteService = {
       );
     }
 
+    // An invite made during the trial can't be used to join after the trial ends.
+    const invitedTo = await workspaceRepository.findById(invite.workspaceId);
+    if (!invitedTo) {
+      throw new ApiError(404, ErrorCodes.WORKSPACE_NOT_FOUND, 'Workspace not found');
+    }
+    billingService.assertTeamActive(invitedTo);
+
     const existingMembership =
       await membershipRepository.findByWorkspaceAndUser(
         invite.workspaceId,
@@ -251,7 +259,7 @@ export const inviteService = {
 
     await inviteRepository.markAccepted(invite.id, actor.userId);
 
-    const workspace = await workspaceRepository.findById(invite.workspaceId);
+    const workspace = invitedTo;
 
     return {
       membership: {

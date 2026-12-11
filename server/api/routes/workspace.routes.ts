@@ -11,6 +11,7 @@ import {createInviteDto} from '../dtos/invite.dto';
 import {requireAuth} from '../middleware/auth';
 import {
   loadWorkspace,
+  requireTeamPlan,
   requireWorkspaceRole
 } from '../middleware/workspaceAuth';
 import {authActionLimiter, authReadLimiter} from '../middleware/rateLimit';
@@ -53,6 +54,15 @@ router.delete(
   workspaceController.remove
 );
 
+// billing: start the one-time 14-day Team trial
+router.post(
+  '/:workspaceId/trial',
+  authActionLimiter,
+  loadWorkspace,
+  requireWorkspaceRole('admin'),
+  workspaceController.startTrial
+);
+
 // members
 router.get(
   '/:workspaceId/members',
@@ -89,6 +99,7 @@ router.post(
   authActionLimiter,
   loadWorkspace,
   requireWorkspaceRole('admin'),
+  requireTeamPlan,
   validate(createInviteDto),
   inviteController.create
 );

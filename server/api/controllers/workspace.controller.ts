@@ -3,6 +3,7 @@ import {workspaceService} from '../services/workspace.service';
 import {getActor} from '../utils/actor';
 import {ApiError} from '../utils/error';
 import {ErrorCodes} from '../constants/errorCodes';
+import {billingInfo, billingService} from '../services/billing.service';
 
 export const workspaceController = {
   async create(req: Request, res: Response, next: NextFunction) {
@@ -46,7 +47,8 @@ export const workspaceController = {
           name: req.workspace.name,
           ownerId: req.workspace.ownerId,
           role: req.membership.role,
-          createdAt: req.workspace.createdAt
+          createdAt: req.workspace.createdAt,
+          billing: billingInfo(req.workspace)
         }
       });
     } catch (error) {
@@ -63,6 +65,16 @@ export const workspaceController = {
       );
 
       res.status(200).json({workspace});
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async startTrial(req: Request, res: Response, next: NextFunction) {
+    try {
+      const billing = await billingService.startTrial(req.params.workspaceId);
+
+      res.status(200).json({billing});
     } catch (error) {
       next(error);
     }

@@ -8,6 +8,7 @@ import {
 } from '../models/Membership.model';
 import {ApiError} from '../utils/error';
 import {ErrorCodes} from '../constants/errorCodes';
+import {billingService} from '../services/billing.service';
 
 const ROLE_LEVEL: Record<WorkspaceRole, number> = {
   member: 1,
@@ -98,4 +99,17 @@ export function requireWorkspaceRole(minRole: WorkspaceRole) {
 
     return next();
   };
+}
+
+/** Blocks team-only actions (like inviting) once a free workspace's trial is over. */
+export function requireTeamPlan(req: Request, _res: Response, next: NextFunction): void {
+  try {
+    if (!req.workspace) {
+      throw new ApiError(404, ErrorCodes.WORKSPACE_NOT_FOUND, 'Workspace not found');
+    }
+    billingService.assertTeamActive(req.workspace);
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
