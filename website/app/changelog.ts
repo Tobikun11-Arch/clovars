@@ -2,6 +2,15 @@
 // Add the next version here before releasing it. A version only shows on the site once it is published on GitHub.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: '1.0.10',
+    date: 'December 2026',
+    changes: [
+      'New Team plan: invite your teammates and see everyone’s time in reports.',
+      'The first time you invite someone, you can try Team free for 14 days. No card needed.',
+      'Tracking your own time stays free.'
+    ]
+  },
+  {
     version: '1.0.9',
     date: 'December 2026',
     changes: [

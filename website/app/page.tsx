@@ -29,9 +29,43 @@ const FEATURES = [
   ['A timer in your tray', 'Start and stop from the system tray without opening the app.'],
   ['Mini timer', 'A small floating timer stays on screen while you work, and hides when the main window is open.'],
   ['Auto-pause', 'Walk away for 10 minutes and the timer pauses itself, so lunch never ends up on a client.'],
-  ['Clients, projects, tasks, tags', 'Organize work the way you bill it, even though Clovars never bills anyone.'],
+  ['Clients, projects, tasks, tags', 'Organize work the way you bill your clients.'],
   ['Reports that answer the question', 'Group by project, member or date, then export to CSV.'],
-  ['Workspaces for the team', 'Owner, Admin and Member roles. Invite people by email or with a code.']
+  ['Workspaces for the team', 'Owner, Admin and Member roles. Invite people by email or with a code, on the Team plan.']
+]
+
+const PLANS = [
+  {
+    name: 'Free',
+    badge: null,
+    price: '$0',
+    unit: 'forever',
+    note: 'For tracking your own time.',
+    features: [
+      'Unlimited time tracking',
+      'Tray timer, mini timer and auto-pause',
+      'Clients, projects, tasks and tags',
+      'Your own reports and CSV export'
+    ],
+    cta: 'Download free',
+    featured: false
+  },
+  {
+    name: 'Team',
+    badge: '14-day free trial',
+    price: '$4',
+    unit: 'per user / month',
+    note: 'Or $3 per user / month billed yearly. No card needed for the trial.',
+    features: [
+      'Everything in Free',
+      'Invite as many teammates as you need',
+      'Owner, Admin and Member roles',
+      "Everyone's time in reports, grouped by member",
+      "Export the whole team's time to CSV"
+    ],
+    cta: 'Start free, invite your team',
+    featured: true
+  }
 ]
 
 function WindowsLogo() {
@@ -63,6 +97,7 @@ export default async function Home() {
           clovars
         </a>
         <nav>
+          <a className="pill" href="#pricing">Pricing</a>
           <a className="pill" href={REPO}>GitHub</a>
           <a className="pill pill--dark" href={href}>
             <WindowsLogo />
@@ -87,7 +122,7 @@ export default async function Home() {
             <Reveal delay={0.65}>
               {download}
               <p className="fine">
-                Free · MIT licensed · Windows 10 and 11
+                Free for solo use · Windows 10 and 11
                 {latest && <> · {(latest.setup.size / 1048576).toFixed(0)} MB</>}
               </p>
             </Reveal>
@@ -119,6 +154,37 @@ export default async function Home() {
           </dl>
         </section>
 
+        <section className="block block--stacked" id="pricing">
+          <SplitText lines={['Free for you.', 'Fair for your team.']} />
+          <div className="plans">
+            {PLANS.map((plan, i) => (
+              <Reveal key={plan.name} delay={i * 0.12} className={`plan ${plan.featured ? 'plan--featured' : ''}`}>
+                <div className="plan__head">
+                  <h3>{plan.name}</h3>
+                  {plan.badge && <span className="plan__badge">{plan.badge}</span>}
+                </div>
+                <p className="plan__price">
+                  <strong>{plan.price}</strong> {plan.unit}
+                </p>
+                <p className="plan__note">{plan.note}</p>
+                <ul>
+                  {plan.features.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+                <a className={`plan__cta ${plan.featured ? 'plan__cta--light' : ''}`} href={href}>
+                  {plan.cta}
+                </a>
+              </Reveal>
+            ))}
+          </div>
+          <p className="plans__foot">
+            How the trial works: track on your own for free. The first time you invite someone, Clovars
+            offers 14 days of Team for free. Clovars is also open source (MIT), so you can{' '}
+            <a href={REPO}>host it yourself</a>.
+          </p>
+        </section>
+
         <section className="block">
           <SplitText lines={['Installing takes', 'about a minute.']} />
           <div>
@@ -146,7 +212,7 @@ export default async function Home() {
         </section>
 
         <GrowOnScroll className="final">
-          <SplitText lines={['Start the clock.', "It's free."]} />
+          <SplitText lines={['Start the clock.', 'Free to start.']} />
           {download}
           {version && <WhatsNew version={version} />}
         </GrowOnScroll>
