@@ -10,10 +10,11 @@ export const workspaceRepository = {
   findByNameForOwner: (name: string, ownerId: string): Promise<WorkspaceDocument | null> =>
     WorkspaceModel.findOne({name, ownerId}).exec(),
 
-  // Only matches a free workspace that never had a trial, so a trial can't be started twice.
+  // Only matches a non-Team workspace that never had a trial, so a trial can't be started twice.
+  // Workspaces created before plans existed have no plan field, hence $ne rather than 'free'.
   startTrial: async (id: string, trialEndsAt: Date): Promise<boolean> => {
     const result = await WorkspaceModel.updateOne(
-      {_id: id, plan: 'free', trialEndsAt: null},
+      {_id: id, plan: {$ne: 'team'}, trialEndsAt: null},
       {$set: {trialEndsAt}}
     ).exec();
     return result.modifiedCount === 1;

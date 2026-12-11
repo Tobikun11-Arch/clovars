@@ -28,7 +28,7 @@ async function main(): Promise<void> {
       ]);
       const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
       const result = await WorkspaceModel.updateMany(
-        {_id: {$in: teams.map(t => t._id)}, plan: 'free', trialEndsAt: null},
+        {_id: {$in: teams.map(t => t._id)}, plan: {$ne: 'team'}, trialEndsAt: null},
         {$set: {trialEndsAt}}
       );
       console.log(`Started a ${TRIAL_DAYS}-day trial for ${result.modifiedCount} existing team workspace(s).`);
