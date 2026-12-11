@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
-import type { Invite, Workspace, WorkspaceMember } from '../types/workspace'
+import type { Invite, Workspace, WorkspaceBilling, WorkspaceMember } from '../types/workspace'
 
 export async function fetchWorkspaces(): Promise<Workspace[]> {
   const response = await apiRequest<{ workspaces: Workspace[] }>('/api/workspaces')
@@ -88,4 +88,12 @@ export async function acceptInvite(code: string): Promise<Workspace> {
     body: JSON.stringify({ code })
   })
   return response.workspace
+}
+
+export async function startTeamTrial(workspaceId: string): Promise<WorkspaceBilling> {
+  const response = await apiRequest<{ billing: WorkspaceBilling }>(
+    `/api/workspaces/${workspaceId}/trial`,
+    { method: 'POST' }
+  )
+  return response.billing
 }

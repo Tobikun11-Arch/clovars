@@ -3,6 +3,7 @@ import { useWorkspace } from '../../contexts/WorkspaceContext'
 import {
   acceptInvite,
   createInvite,
+  startTeamTrial,
   fetchInvites,
   fetchMyInvites,
   removeMember,
@@ -27,6 +28,7 @@ import {
 import { Icon, icons } from '../icons'
 import { MembersPanel } from './MembersPanel'
 import { InvitesPanel } from './InvitesPanel'
+import { PlanBanner, UpgradeDialog } from './UpgradeDialog'
 import {
   CreateWorkspaceDialog,
   JoinWorkspaceDialog,
@@ -47,6 +49,7 @@ export function WorkspacesSection({ currentUserId }: WorkspacesSectionProps): Re
   const [joinOpen, setJoinOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [renameOpen, setRenameOpen] = useState(false)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
 
   const currentRole = activeWorkspace?.role ?? 'member'
   const canManageInvites = currentRole === 'owner' || currentRole === 'admin'
@@ -120,6 +123,29 @@ export function WorkspacesSection({ currentUserId }: WorkspacesSectionProps): Re
     }
   }
 
+  // Inviting is a Team feature: without it, offer the trial (or the upgrade) instead of the form.
+  // Workspaces from an older server have no billing info and are never blocked here.
+  function requestInvite(open: boolean): void {
+    if (open && activeWorkspace?.billing && !activeWorkspace.billing.teamActive) {
+      setUpgradeOpen(true)
+      return
+    }
+    setInviteOpen(open)
+  }
+
+  async function handleStartTrial(): Promise<void> {
+    if (!activeWorkspace) return
+    try {
+      await startTeamTrial(activeWorkspace.id)
+      await refresh(activeWorkspace.id)
+      setUpgradeOpen(false)
+      setInviteOpen(true)
+      showToast('Your 14-day Team trial has started. Invite your team!', 'success')
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not start the trial', 'error')
+    }
+  }
+
   async function handleCreateInvite(
     email: string | undefined,
     role: 'admin' | 'member'
@@ -137,6 +163,8 @@ export function WorkspacesSection({ currentUserId }: WorkspacesSectionProps): Re
       )
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not create invite', 'error')
+      // The trial may have ended while the app was open; pick up the current plan.
+      void refresh(activeWorkspace.id)
     } finally {
       setBusy(false)
     }
@@ -277,7 +305,7 @@ export function WorkspacesSection({ currentUserId }: WorkspacesSectionProps): Re
               <Button
                 variant="primary"
                 icon={<Icon d={icons.plus} />}
-                onClick={() => setInviteOpen(true)}
+                onClick={() => requestInvite(true)}
               >
                 Invite people
               </Button>
@@ -339,12 +367,14 @@ export function WorkspacesSection({ currentUserId }: WorkspacesSectionProps): Re
         />
       )}
 
+      {canManageInvites && <PlanBanner workspace={activeWorkspace} />}
+
       {canManageInvites && (
         <InvitesPanel
           invites={invites}
           loading={busy}
           open={inviteOpen}
-          onOpenChange={setInviteOpen}
+          onOpenChange={requestInvite}
           onCreate={handleCreateInvite}
           onRevoke={handleRevokeInvite}
         />
@@ -359,6 +389,15 @@ export function WorkspacesSection({ currentUserId }: WorkspacesSectionProps): Re
               Refresh
             </Button>
           }
+        />
+      )}
+
+      {canManageInvites && (
+        <UpgradeDialog
+          open={upgradeOpen}
+          workspace={activeWorkspace}
+          onClose={() => setUpgradeOpen(false)}
+          onStartTrial={handleStartTrial}
         />
       )}
 

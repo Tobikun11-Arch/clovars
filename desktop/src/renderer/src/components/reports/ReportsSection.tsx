@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useWorkspace } from '../../contexts/WorkspaceContext'
+import { PlanBanner } from '../workspaces/UpgradeDialog'
 import { fetchReport, exportReportCsv, exportDetailedReportCsv } from '../../api/reports'
 import { fetchQuery, isQueryFresh, peekQuery } from '../../lib/queryCache'
 import { useMembers, useProjects, useTags, workspaceKeys } from '../../hooks/useWorkspaceData'
@@ -119,6 +120,8 @@ export function ReportsSection(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null)
 
   const isAdmin = activeWorkspace?.role === 'admin' || activeWorkspace?.role === 'owner'
+  // Everyone's time is a Team feature; without it the server shows admins only their own time too.
+  const seesTeam = isAdmin && (activeWorkspace?.billing?.teamActive ?? true)
 
   // Load today's report automatically so the page never starts blank.
   useEffect(() => {
@@ -155,7 +158,7 @@ export function ReportsSection(): React.JSX.Element {
     if (nextTo) filters.to = nextTo
     if (!resetFilters && projectId) filters.projectId = projectId
     if (!resetFilters && tagId) filters.tagId = tagId
-    if (isAdmin && !resetFilters && memberId) filters.memberId = memberId
+    if (seesTeam && !resetFilters && memberId) filters.memberId = memberId
     return filters
   }
 
@@ -283,6 +286,7 @@ export function ReportsSection(): React.JSX.Element {
         title="Reports"
         description="Generated automatically from tracked time. Members see their own time; admins and owners see everyone."
       >
+        {isAdmin && !seesTeam && activeWorkspace && <PlanBanner workspace={activeWorkspace} />}
         <div className="report-presets" role="group" aria-label="Date range presets">
           {PRESETS.map((preset) => (
             <button
@@ -341,7 +345,7 @@ export function ReportsSection(): React.JSX.Element {
               ))}
             </Select>
           </Field>
-          {isAdmin && (
+          {seesTeam && (
             <Field label="Member">
               <Select value={memberId} onChange={(event) => setMemberId(event.target.value)}>
                 <option value="">All members</option>

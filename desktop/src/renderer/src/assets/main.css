@@ -3065,3 +3065,31 @@ html.mini-timer-root #root {
   white-space: nowrap;
   color: var(--text);
 }
+
+/* ---------- Plans and trial ---------- */
+.plan-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--primary-soft);
+  color: var(--text);
+  font-size: var(--fs-sm, 13px);
+}
+.plan-features {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.plan-price {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm, 13px);
+}
+.plan-price strong {
+  color: var(--text);
+}
