@@ -17,7 +17,7 @@ win:
     - portable
   icon: build/icon.ico
 nsis:
-  artifactName: ${name}-${version}-setup.${ext}
+  artifactName: ${productName}-${version}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
@@ -25,7 +25,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   perMachine: false
 portable:
-  artifactName: ${name}-${version}-portable.${ext}
+  artifactName: ${productName}-${version}-portable.${ext}
 mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
@@ -36,15 +36,15 @@ mac:
   notarize: false
   category: public.app-category.productivity
 dmg:
-  artifactName: ${name}-${version}.${ext}
+  artifactName: ${productName}-${version}.${ext}
 linux:
   target:
     - AppImage
     - deb
-  maintainer: clovars@example.com
+  maintainer: Dynamic Vars
   category: Productivity
 appImage:
-  artifactName: ${name}-${version}.${ext}
+  artifactName: ${productName}-${version}.${ext}
 npmRebuild: false
 publish:
   provider: github
