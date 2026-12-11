@@ -10,6 +10,10 @@ git push
 # 3. Release
 npm run release
 
+# 4. On GitHub Releases, write plain-language notes and click "Publish release" on the draft.
+#    The website and in-app updates only see published releases.
+#    Also add the version's notes to website/app/changelog.ts (the site's "What's new").
+
 This guide explains how to release new versions of the Clovars Electron desktop app to GitHub with automatic updates.
 
 ## Prerequisites
